@@ -275,9 +275,11 @@ Some courses hide the Files tab from students; Canvas then returns `401` or `403
 | `course_id` | integer | yes |
 | `topic_id` | integer | yes |
 
-**Returns:** `{ title, author, posted_at, require_initial_post, prompt, replies, replies_unavailable, url }`
+**Returns:** `{ title, author, posted_at, require_initial_post, prompt, replies, replies_truncated, replies_unavailable, url }`
 
-`replies` is a nested tree of `{ author, at, message, replies }`, capped at 150 entries. If the topic requires an initial post before replies are visible, `replies_unavailable` explains why.
+`replies` is a nested tree of `{ author, at, message, replies }`, capped at 150 entries counted across all levels. `replies_truncated` is `true` when the thread was longer and the rest were left out, and `false` when every reply was returned. Top-level replies are kept first, so on a long thread a reply can come back with an empty `replies` list even though it has nested replies in Canvas.
+
+If the topic requires an initial post before replies are visible, `replies_unavailable` explains why and `replies` and `replies_truncated` are omitted.
 
 ### `list_inbox`
 
