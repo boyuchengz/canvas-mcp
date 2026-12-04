@@ -3,7 +3,7 @@ import { htmlToText } from "../text.js";
 import { DAY_MS, activeCourseIds, readOnly, run } from "./shared.js";
 
 /** Upper bound on discussion replies returned, to keep responses a sensible size. */
-const MAX_DISCUSSION_REPLIES = 150;
+export const MAX_DISCUSSION_REPLIES = 150;
 
 /** Announcements, discussions, inbox and the activity stream. None of these mark anything as read. */
 export function registerCommunicationTools(server, canvas) {
@@ -68,8 +68,7 @@ export function registerCommunicationTools(server, canvas) {
 	server.registerTool(
 		"get_discussion",
 		{
-			description:
-				"One discussion topic: the prompt plus the full thread of replies. Does not mark anything as read. Some topics hide replies until the student has posted.",
+			description: `One discussion topic: the prompt plus its thread of replies, up to ${MAX_DISCUSSION_REPLIES} replies. If replies_truncated is true the thread was longer and the rest were left out, so treat it as incomplete. Does not mark anything as read. Some topics hide replies until the student has posted.`,
 			inputSchema: { course_id: z.number().int(), topic_id: z.number().int() },
 			annotations: readOnly,
 		},
@@ -80,22 +79,32 @@ export function registerCommunicationTools(server, canvas) {
 				const view = await canvas.getOne(`${base}/view`).catch((e) => ({ error: String(e?.message ?? e) }));
 				const names = new Map((view.participants ?? []).map((p) => [p.id, p.display_name]));
 				let budget = MAX_DISCUSSION_REPLIES;
+				// Recorded so the client can tell a cut-off thread from a complete one.
+				let truncated = false;
+				const withinBudget = () => {
+					if (budget === 0) {
+						truncated = true;
+						return false;
+					}
+					budget--;
+					return true;
+				};
 				const walk = (entries = []) =>
-					entries
-						.filter(() => budget-- > 0)
-						.map((e) => ({
-							author: names.get(e.user_id) ?? e.user_name,
-							at: e.created_at,
-							message: e.deleted ? "(deleted)" : htmlToText(e.message, 2000),
-							replies: e.replies?.length ? walk(e.replies) : undefined,
-						}));
+					entries.filter(withinBudget).map((e) => ({
+						author: names.get(e.user_id) ?? e.user_name,
+						at: e.created_at,
+						message: e.deleted ? "(deleted)" : htmlToText(e.message, 2000),
+						replies: e.replies?.length ? walk(e.replies) : undefined,
+					}));
+				const replies = view.error ? undefined : walk(view.view);
 				return {
 					title: topic.title,
 					author: topic.author?.display_name,
 					posted_at: topic.posted_at,
 					require_initial_post: topic.require_initial_post,
 					prompt: htmlToText(topic.message),
-					replies: view.error ? undefined : walk(view.view),
+					replies,
+					replies_truncated: view.error ? undefined : truncated,
 					replies_unavailable: view.error,
 					url: topic.html_url,
 				};

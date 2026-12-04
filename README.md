@@ -61,7 +61,7 @@ Every one of the 26 tools issues `GET` requests only. The server cannot submit, 
 | | `get_grade_breakdown` | Assignment groups, weights, drop rules and every score |
 | Files | `list_files` / `get_file` | Course files; text-based files are returned inline |
 | Communication | `get_announcements` | Recent announcements across courses |
-| | `list_discussions` / `get_discussion` | Discussion topics and full reply threads |
+| | `list_discussions` / `get_discussion` | Discussion topics and reply threads (up to 150 replies) |
 | | `list_inbox` / `get_inbox_message` | Inbox conversations and messages |
 | | `get_recent_activity` | Activity stream: new grades, comments, replies |
 

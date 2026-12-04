@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Railway now builds from the `Dockerfile`, since it always prefers a root `Dockerfile` over its default builder. `railway.json` sets `builder` to `DOCKERFILE` so this is explicit. Existing Railway deployments rebuild on Node.js 22 Alpine on their next deploy; no variables change. New `fly launch` runs also pick up the `Dockerfile`.
 
+### Fixed
+
+- `get_discussion` no longer claims to return the full thread. Its description now says it returns up to 150 replies, and the result includes `replies_truncated`, which is `true` when replies were left out, so a client can tell a cut-off thread from a complete one ([#10](https://github.com/boyuchengz/canvas-mcp/issues/10)).
+
 ## [1.2.0] - 2026-10-25
 
 First public release.
