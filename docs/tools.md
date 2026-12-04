@@ -270,16 +270,21 @@ Some courses hide the Files tab from students; Canvas then returns `401` or `403
 
 ### `get_discussion`
 
-| Parameter | Type | Required |
-| --- | --- | --- |
-| `course_id` | integer | yes |
-| `topic_id` | integer | yes |
+| Parameter | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `course_id` | integer | yes | | |
+| `topic_id` | integer | yes | | |
+| `offset` | integer | no | `0` | Replies to skip; pass `next_offset` from the previous call |
 
-**Returns:** `{ title, author, posted_at, require_initial_post, prompt, replies, replies_truncated, replies_unavailable, url }`
+**Returns:** `{ title, author, posted_at, require_initial_post, prompt, replies, replies_total, replies_truncated, next_offset, replies_unavailable, url }`
 
-`replies` is a nested tree of `{ author, at, message, replies }`, capped at 150 entries counted across all levels. `replies_truncated` is `true` when the thread was longer and the rest were left out, and `false` when every reply was returned. Top-level replies are kept first, so on a long thread a reply can come back with an empty `replies` list even though it has nested replies in Canvas.
+`replies` is a nested tree of `{ author, at, message, replies }` holding one page of at most 150 replies, counted across all levels and listed in reading order: each top-level reply, then the replies under it. `replies_total` is the size of the whole thread.
 
-If the topic requires an initial post before replies are visible, `replies_unavailable` explains why and `replies` and `replies_truncated` are omitted.
+`replies_truncated` is `true` when more replies remain after this page. To read the whole thread, call again with `offset` set to `next_offset` and repeat until `replies_truncated` is `false`; `next_offset` is only present while there is more to read.
+
+A page ends at the start of a top-level reply where it can, so a conversation is not split across pages. A conversation longer than a whole page is the exception: its later replies arrive on the next page at the top level, each with `in_reply_to` naming the author it answers.
+
+If the topic requires an initial post before replies are visible, `replies_unavailable` explains why and `replies`, `replies_total`, `replies_truncated` and `next_offset` are omitted.
 
 ### `list_inbox`
 

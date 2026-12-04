@@ -45,7 +45,7 @@
 | | `get_grade_breakdown` | 作业分组、权重、去最低分规则及每项得分 |
 | 文件 | `list_files` / `get_file` | 课程文件；文本类文件直接返回内容 |
 | 交流 | `get_announcements` | 近期公告 |
-| | `list_discussions` / `get_discussion` | 讨论主题及回复（最多 150 条） |
+| | `list_discussions` / `get_discussion` | 讨论主题及回复（每页最多 150 条，可翻页） |
 | | `list_inbox` / `get_inbox_message` | 收件箱会话与消息 |
 | | `get_recent_activity` | 最新动态：新成绩、评语、回复 |
 
