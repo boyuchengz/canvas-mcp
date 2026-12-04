@@ -9,10 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `Dockerfile` and `.dockerignore` for container hosts; the ignore file keeps `.env`, `.dev.vars` and `node_modules` out of the build context.
 - Gagarin Cloud deployment guide under "Other hosting options".
+- `get_discussion` takes an `offset` and returns `next_offset` and `replies_total`, so a thread longer than 150 replies can be read in full, one page at a time.
 
 ### Changed
 
 - Railway now builds from the `Dockerfile`, since it always prefers a root `Dockerfile` over its default builder. `railway.json` sets `builder` to `DOCKERFILE` so this is explicit. Existing Railway deployments rebuild on Node.js 22 Alpine on their next deploy; no variables change. New `fly launch` runs also pick up the `Dockerfile`.
+- `get_discussion` fills each page in reading order, keeping a top-level reply together with the replies under it. Before, a long thread returned every top-level reply first and dropped nested ones. Threads of 150 replies or fewer come back with the same `replies` as before.
 
 ### Fixed
 
