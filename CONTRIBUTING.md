@@ -18,7 +18,7 @@ cp .env.example .env    # fill in your own Canvas instance and token
 npm run dev
 ```
 
-Requires Node.js 20 or newer (`.nvmrc` pins the version used for development).
+Requires Node.js 20.10 or newer (`.nvmrc` pins the version used for development).
 
 ## Making a change
 
