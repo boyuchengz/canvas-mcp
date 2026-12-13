@@ -1,0 +1,7 @@
+# Cloudflare Workers configuration. See docs/deployment.md#cloudflare-workers.
+# CANVAS_BASE_URL, CANVAS_API_TOKEN and MCP_SECRET are set as secrets with
+# `npx wrangler secret put <NAME>`, never in this file.
+name = "canvas-mcp"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]

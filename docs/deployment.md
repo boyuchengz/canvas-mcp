@@ -1,6 +1,6 @@
 # Deployment
 
-canvas-mcp is a plain Node.js HTTP server. Any host that runs Node.js 20+ and terminates HTTPS will work.
+canvas-mcp is a plain Node.js HTTP server. Any host that runs Node.js 20.10+ and terminates HTTPS will work.
 
 The server needs three environment variables (see [Configuration](../README.md#configuration)) and exposes two routes:
 
@@ -55,6 +55,25 @@ fly deploy
 ```
 
 Make sure `internal_port` in `fly.toml` is `8080`, the port the `Dockerfile` listens on, and add an HTTP check against `/healthz` if you like.
+
+## Cloudflare Workers
+
+[`src/worker.js`](../src/worker.js) serves the same routes on the Workers runtime, and [`wrangler.toml`](../wrangler.toml) configures it.
+
+From a clone of this repository:
+
+```bash
+npm ci                                  # Wrangler bundles from node_modules
+npx wrangler@4 login
+npx wrangler@4 deploy                   # prints https://canvas-mcp.<your-subdomain>.workers.dev
+npx wrangler@4 secret put CANVAS_BASE_URL     # e.g. https://canvas.example.edu
+npx wrangler@4 secret put CANVAS_API_TOKEN
+npx wrangler@4 secret put MCP_SECRET
+```
+
+Each `secret put` prompts for the value and takes effect without a redeploy. Your connector URL is `https://canvas-mcp.<your-subdomain>.workers.dev/<MCP_SECRET>/mcp`. To use a different Worker name, change `name` in `wrangler.toml` before the first deploy.
+
+A Worker can't refuse to start the way the Node.js server does. If a variable is missing or malformed, every request, including `/healthz`, returns `500 invalid configuration`; `npx wrangler@4 tail` shows which variable is wrong.
 
 ## Other hosting options
 

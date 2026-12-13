@@ -93,7 +93,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
 
 ### 3. Deploy
 
-The server runs anywhere Node.js 20+ can accept HTTPS traffic. [Railway](https://railway.com) is the quickest option:
+The server runs anywhere Node.js 20.10+ can accept HTTPS traffic. [Railway](https://railway.com) is the quickest option:
 
 ```bash
 npm i -g @railway/cli
